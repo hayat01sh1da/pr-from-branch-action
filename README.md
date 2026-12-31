@@ -5,7 +5,8 @@
 
 Open the pull request of a topic branch as soon as it is pushed.  
 The title comes from the branch name, the description from the diff, the commit messages and your pull request template, and whoever pushed the branch is assigned.  
-This action is a thin adapter over the `pr-open` command of `spreen-pr`, published [on PyPI](https://pypi.org/project/spreen-pr/) and [on RubyGems](https://rubygems.org/gems/spreen-pr).
+This action is a thin adapter over the `pr-open` command of `spreen-pr`, published [on PyPI](https://pypi.org/project/spreen-pr/), [on RubyGems](https://rubygems.org/gems/spreen-pr) and [on npm](https://www.npmjs.com/package/spreen-pr).  
+Its source code is in the repository [hayat01sh1da/spreen-pr](https://github.com/hayat01sh1da/spreen-pr).
 
 ## 1. Usage
 
@@ -30,7 +31,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # the description needs the history
-      - uses: hayat01sh1da/pr-from-branch-action@v0.1.0
+      - uses: hayat01sh1da/pr-from-branch-action@v1
 ```
 
 A branch such as `octocat/issue-89/service/improve-onboarding-flow` becomes `[service] Improve Onboarding Flow`.  
@@ -69,7 +70,7 @@ Later pushes leave the open pull request alone, so your edits stay. Set `update:
 
 ## 5. Versioning
 
-- Pin the exact tag (`@v0.1.0`) or a commit SHA for now; a floating major (`@v1`) arrives with `v1.0.0`.
+- `@v1` receives fixes and new features automatically; breaking changes come with a new major version. For a fixed version, pin the exact tag (`@v1.0.0`) or a commit SHA.
 - Each action release pins an exact `spreen-pr` version, so existing tags keep their behaviour.
 
 ## 6. Development
