@@ -1,0 +1,78 @@
+name: CI - Action
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - action.yml
+      - .github/workflows/ci--action.yml
+  pull_request:
+    paths:
+      - action.yml
+      - .github/workflows/ci--action.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Describes a sample branch without opening a pull request.
+  dry-run:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create a topic branch
+        run: |
+          set -euo pipefail
+          git init --quiet --initial-branch master .
+          echo '/.action/' >> .git/info/exclude
+          git config user.name ci
+          git config user.email ci@example.com
+          mkdir .github
+          printf '## 1. Overview\n\n<!-- Explain -->\n\n## 2. Key Changes & Differences\n\n## 3. Checklist\n\n- [ ] Tested\n' > .github/PULL_REQUEST_TEMPLATE.md
+          echo 1.0.0 > version.txt
+          git add .
+          git commit --quiet --message 'Start'
+          git switch --quiet --create me/issue-1/service/raise-the-version
+          echo 1.1.0 > version.txt
+          git commit --all --quiet --message 'Raise the version' --message 'Customers wait for it.'
+      - uses: actions/checkout@v7
+        with:
+          path: .action
+      - id: open
+        uses: ./.action
+        with:
+          branch-name: me/issue-1/service/raise-the-version
+          base: master
+          dry-run: 'true'
+      - name: Check the description
+        env:
+          BODY_PATH: ${{ steps.open.outputs.body-path }}
+          CREATED: ${{ steps.open.outputs.created }}
+        run: |
+          set -euxo pipefail
+          cat "$BODY_PATH"
+          test "$CREATED" != 'true'
+          grep -q '^Customers wait for it\.' "$BODY_PATH"
+          grep -qF '|`version.txt` |`1.0.0` |`1.1.0` |' "$BODY_PATH"
+          grep -qF -- '- [ ] Tested' "$BODY_PATH"
+          ! grep -q 'Explain' "$BODY_PATH"
+
+  invalid-branch:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: open
+        continue-on-error: true
+        uses: ./
+        with:
+          branch-name: does/not/exist
+          dry-run: 'true'
+      - name: Check that it was rejected
+        env:
+          OUTCOME: ${{ steps.open.outcome }}
+        run: test "$OUTCOME" = 'failure'

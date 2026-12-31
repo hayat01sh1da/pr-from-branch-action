@@ -1,0 +1,103 @@
+name: PR from Branch
+description: >-
+  Open a pull request for a pushed topic branch: title from its name,
+  description from the diff and your template
+author: hayat01sh1da
+branding:
+  icon: feather
+  color: blue
+
+inputs:
+  branch-name:
+    description: "Topic branch (default: the branch the workflow runs for)"
+    required: false
+    default: ''
+  base:
+    description: "Branch to merge into (default: the default branch of the repository)"
+    required: false
+    default: ''
+  title:
+    description: "Title (default: derived from the branch name)"
+    required: false
+    default: ''
+  template:
+    description: "Path of the template (default: .github/PULL_REQUEST_TEMPLATE.md)"
+    required: false
+    default: ''
+  assignees:
+    description: "Comma-separated GitHub usernames to assign (default: whoever pushed the branch)"
+    required: false
+    default: ''
+  draft:
+    description: Open the pull request as a draft
+    required: false
+    default: 'false'
+  update:
+    description: >-
+      Rewrite the description of a pull request that is already open. This
+      replaces what people changed in it.
+    required: false
+    default: 'false'
+  dry-run:
+    description: Only write the description to body-path; open and change nothing
+    required: false
+    default: 'false'
+  github-token:
+    description: >-
+      Token used to open the pull request. The default GITHUB_TOKEN works when
+      the job grants `contents: read` and `pull-requests: write`.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  created:
+    description: "'true' when the run opened a pull request"
+    value: ${{ steps.open.outputs.created }}
+  number:
+    description: Number of the pull request, empty when there is none
+    value: ${{ steps.open.outputs.number }}
+  url:
+    description: URL of the pull request, empty when there is none
+    value: ${{ steps.open.outputs.url }}
+  title:
+    description: Title of the pull request, empty when there is none
+    value: ${{ steps.open.outputs.title }}
+  body-path:
+    description: File that holds the generated description; missing when the branch has no changes
+    value: ${{ steps.open.outputs.body-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Open the Pull Request
+      id: open
+      shell: bash
+      env:
+        # Pinned so existing action tags keep their behaviour; bumped per action release.
+        SPREEN_PR_VERSION: 0.2.0
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR_HEAD: ${{ inputs.branch-name || github.head_ref || github.ref_name }}
+        PR_BASE: ${{ inputs.base || github.event.repository.default_branch }}
+        PR_TITLE: ${{ inputs.title }}
+        PR_TEMPLATE: ${{ inputs.template }}
+        PR_ASSIGNEES: ${{ inputs.assignees || github.actor }}
+        PR_DRAFT: ${{ inputs.draft }}
+        PR_UPDATE: ${{ inputs.update }}
+        PR_DRY_RUN: ${{ inputs.dry-run }}
+      run: |
+        set -euo pipefail
+        body="$(mktemp -d "${RUNNER_TEMP}/pr-XXXXXX")/pr_body.md"
+        echo "body-path=${body}" >> "$GITHUB_OUTPUT"
+        args=("--head=${PR_HEAD}" "--body=${body}")
+        if [ -n "$PR_BASE" ]; then args+=("--base=${PR_BASE}"); fi
+        if [ -n "$PR_TITLE" ]; then args+=("--title=${PR_TITLE}"); fi
+        if [ -n "$PR_TEMPLATE" ]; then args+=("--template=${PR_TEMPLATE}"); fi
+        if [ "$PR_DRAFT" = 'true' ]; then args+=(--draft); fi
+        if [ "$PR_UPDATE" = 'true' ]; then args+=(--update); fi
+        if [ "$PR_DRY_RUN" = 'true' ]; then args+=(--dry-run); fi
+        IFS=',' read -ra assignees <<< "$PR_ASSIGNEES"
+        for assignee in "${assignees[@]}"; do
+          assignee="${assignee//[[:space:]]/}"
+          if [ -n "$assignee" ]; then args+=("--assignee=${assignee}"); fi
+        done
+        pipx run --spec "spreen-pr==${SPREEN_PR_VERSION}" pr-open "${args[@]}"
