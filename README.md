@@ -1,6 +1,7 @@
 # PR from Branch
 
 [![CI - Action](https://github.com/hayat01sh1da/pr-from-branch-action/workflows/CI%20-%20Action/badge.svg)](https://github.com/hayat01sh1da/pr-from-branch-action/actions/workflows/ci--action.yml)
+[![Daily README Update](https://github.com/hayat01sh1da/pr-from-branch-action/workflows/Daily%20README%20Update/badge.svg)](https://github.com/hayat01sh1da/pr-from-branch-action/actions?query=workflow%3A%22Daily%20README%20Update%22)
 
 Open the pull request of a topic branch as soon as it is pushed.  
 The title comes from the branch name, the description from the diff, the commit messages and your pull request template, and whoever pushed the branch is assigned.  
