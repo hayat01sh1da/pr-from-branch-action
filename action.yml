@@ -74,7 +74,7 @@ runs:
       shell: bash
       env:
         # Pinned so existing action tags keep their behaviour; bumped per action release.
-        SPREEN_PR_VERSION: 1.0.0
+        SPREEN_PR_VERSION: 2.0.0
         GH_TOKEN: ${{ inputs.github-token }}
         PR_HEAD: ${{ inputs.branch-name || github.head_ref || github.ref_name }}
         PR_BASE: ${{ inputs.base || github.event.repository.default_branch }}
