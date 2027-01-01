@@ -2,6 +2,7 @@
 
 [![CI - Action](https://github.com/hayat01sh1da/pr-from-branch-action/workflows/CI%20-%20Action/badge.svg)](https://github.com/hayat01sh1da/pr-from-branch-action/actions/workflows/ci--action.yml)
 [![Daily README Update](https://github.com/hayat01sh1da/pr-from-branch-action/workflows/Daily%20README%20Update/badge.svg)](https://github.com/hayat01sh1da/pr-from-branch-action/actions?query=workflow%3A%22Daily%20README%20Update%22)
+[![Release - Action](https://github.com/hayat01sh1da/pr-from-branch-action/workflows/Release%20-%20Action/badge.svg)](https://github.com/hayat01sh1da/pr-from-branch-action/actions?query=workflow%3A%22Release%20-%20Action%22)
 
 Open the pull request of a topic branch as soon as it is pushed.  
 The title comes from the branch name, the description from the diff, the commit messages and your pull request template, and whoever pushed the branch is assigned.  
@@ -76,7 +77,8 @@ Later pushes leave the open pull request alone, so your edits stay. Set `update:
 ## 6. Development
 
 The command itself lives in [hayat01sh1da/spreen-pr](https://github.com/hayat01sh1da/spreen-pr) — file behaviour issues there, and action-specific issues here.  
-To set only the title and labels of a pull request you open yourself, use [PR Title from Branch](https://github.com/hayat01sh1da/pr-title-from-branch-action).
+To set only the title and labels of a pull request you open yourself, use [PR Title from Branch](https://github.com/hayat01sh1da/pr-title-from-branch-action).  
+Pushing a tag `vX.Y.Z` runs `Release - Action`, which publishes the GitHub Release from `CHANGELOG.md` and moves the floating major tag.
 
 ## 7. License
 
